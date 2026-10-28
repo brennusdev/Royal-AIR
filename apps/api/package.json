@@ -6,9 +6,9 @@
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "prebuild": "npm --prefix ../.. run build:shared && npm --prefix ../.. run db:generate",
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p ../../config/typescript/api.json",
     "pretypecheck": "npm --prefix ../.. run build:shared && npm --prefix ../.. run db:generate",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p ../../config/typescript/api.json --noEmit"
   },
   "dependencies": {
     "@fastify/cookie": "11.1.5",
