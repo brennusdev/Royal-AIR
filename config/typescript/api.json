@@ -1,0 +1,11 @@
+{
+  "extends": "./base.json",
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "rootDir": "../../apps/api/src",
+    "outDir": "../../apps/api/dist",
+    "types": ["node"]
+  },
+  "include": ["../../apps/api/src/**/*.ts"]
+}
