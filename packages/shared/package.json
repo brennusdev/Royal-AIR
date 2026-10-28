@@ -12,8 +12,8 @@
     }
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "build": "tsc -p ../../config/typescript/shared.json",
+    "typecheck": "tsc -p ../../config/typescript/shared.json --noEmit"
   },
   "dependencies": {
     "zod": "4.6.7"
