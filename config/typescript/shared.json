@@ -1,0 +1,13 @@
+{
+  "extends": "./base.json",
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "rootDir": "../../packages/shared/src",
+    "outDir": "../../packages/shared/dist",
+    "declaration": true,
+    "declarationMap": true,
+    "types": []
+  },
+  "include": ["../../packages/shared/src/**/*.ts"]
+}
