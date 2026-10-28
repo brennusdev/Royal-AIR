@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "tsc -p tsconfig.json --noEmit && vite build",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "build": "tsc -p ../../config/typescript/web.json --noEmit && vite build",
+    "typecheck": "tsc -p ../../config/typescript/web.json --noEmit"
   },
   "dependencies": {
     "@platform/shared": "0.1.0",
