@@ -13,7 +13,10 @@ const environmentSchema = z.object({
   EMAIL_FROM: z.string().email().optional(),
   TERMS_VERSION: z.string().min(1).default("draft-v1"),
   PRIVACY_VERSION: z.string().min(1).default("draft-v1"),
-  SESSION_COOKIE_SECURE: z.stringbool().optional()
+  SESSION_COOKIE_SECURE: z.stringbool().optional(),
+  AI_PROVIDER_URL: z.string().url().optional(),
+  AI_PROVIDER_API_KEY: z.string().min(1).optional(),
+  AI_MODEL: z.string().min(1).default("evolution-assistant")
 }).superRefine((environment, context) => {
   const isProductionDeployment = environment.VERCEL_ENV
     ? environment.VERCEL_ENV === "production"
