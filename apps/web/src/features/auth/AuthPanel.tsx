@@ -4,6 +4,7 @@ import LearningPathPanel from "../learning-paths/LearningPathPanel.js";
 import PortfolioEvidencePanel from "../portfolio-evidence/PortfolioEvidencePanel.js";
 import ChallengesPanel from "../challenges/ChallengesPanel.js";
 import PersonalDashboard from "../dashboard/PersonalDashboard.js";
+import GoalsHabitsPanel from "../goals-habits/GoalsHabitsPanel.js";
 
 type FormMode = "login" | "register" | "forgot" | "reset";
 
@@ -165,6 +166,22 @@ function AuthPanel() {
     }
   }
 
+  async function exportData(): Promise<void> {
+    const response = await fetch("/api/v1/auth/export", { credentials: "include" });
+    if (!response.ok) { setMessage("Não foi possível exportar seus dados."); return; }
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a"); link.href = url; link.download = "account-export.json"; link.click(); URL.revokeObjectURL(url);
+    setMessage("Exportação iniciada.");
+  }
+
+  async function deleteAccount(): Promise<void> {
+    if (!window.confirm("Excluir sua conta e todos os dados? Esta ação não pode ser desfeita.")) return;
+    const response = await fetch("/api/v1/auth/account", { method: "DELETE", credentials: "include", headers: { origin: window.location.origin } });
+    if (!response.ok) { setMessage("Não foi possível excluir a conta."); return; }
+    setUser(null); setMessage("Conta excluída.");
+  }
+
   async function logout(): Promise<void> {
     setBusy(true);
     try {
@@ -210,7 +227,12 @@ function AuthPanel() {
               </button>
             </div>
             <p className="account-email">{user.email} · {user.roles.join(", ")}</p>
+            <div className="privacy-actions">
+              <button className="text-button" type="button" onClick={() => void exportData()} disabled={busy}>Exportar meus dados</button>
+              <button className="text-button" type="button" onClick={() => void deleteAccount()} disabled={busy}>Excluir conta</button>
+            </div>
             <PersonalDashboard />
+            <GoalsHabitsPanel />
             <form className="profile-form" onSubmit={(event) => void saveProfile(event)}>
               <label>
                 Resumo profissional
