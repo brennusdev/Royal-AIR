@@ -83,6 +83,32 @@ enum EmailActionPurpose {
   reset_password
 }
 
+enum MfaRecoveryCodeStatus {
+  available
+  used
+}
+
+enum AccountDeletionStatus {
+  requested
+  processing
+  completed
+  failed
+}
+
+enum AuditEventType {
+  authentication
+  privacy
+  security
+  account
+}
+
+enum RetentionCategory {
+  audit_events
+  email_action_tokens
+  sessions
+  completed_deletion_jobs
+}
+
 model User {
   id                 String                  @id @default(cuid())
   email              String                  @unique
@@ -101,11 +127,81 @@ model User {
   wellbeingCheckIns WellbeingCheckIn[]
   assistantMessages AssistantMessage[]
   goals             Goal[]
-  habits            Habit[]
+  habits             Habit[]
+  mfaCredential     MfaCredential?
+  mfaRecoveryCodes  MfaRecoveryCode[]
+  deletionJobs       AccountDeletionJob[]
+  auditEvents        AuditEvent[]
   createdAt          DateTime                @default(now())
   updatedAt          DateTime                @updatedAt
 
   @@map("users")
+}
+
+model MfaCredential {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  secretCiphertext String  @db.Text
+  enabledAt       DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("mfa_credentials")
+}
+
+model MfaRecoveryCode {
+  id        String               @id @default(cuid())
+  userId    String
+  codeHash  String               @unique
+  status    MfaRecoveryCodeStatus @default(available)
+  usedAt    DateTime?
+  createdAt DateTime              @default(now())
+  user      User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@map("mfa_recovery_codes")
+}
+
+model AccountDeletionJob {
+  id          String                @id @default(cuid())
+  userId      String
+  status      AccountDeletionStatus @default(requested)
+  requestedAt DateTime              @default(now())
+  startedAt   DateTime?
+  completedAt DateTime?
+  errorCode   String?
+  user        User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status, requestedAt])
+  @@index([userId, requestedAt])
+  @@map("account_deletion_jobs")
+}
+
+model AuditEvent {
+  id         String          @id @default(cuid())
+  userId     String?
+  type       AuditEventType
+  action     String
+  occurredAt DateTime        @default(now())
+  requestId  String?
+  ipHash     String?
+  metadata   Json?
+  user       User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([type, occurredAt])
+  @@index([userId, occurredAt])
+  @@map("audit_events")
+}
+
+model RetentionPolicy {
+  id             String            @id @default(cuid())
+  category       RetentionCategory @unique
+  retentionDays  Int
+  enabled        Boolean           @default(true)
+  updatedAt      DateTime          @updatedAt
+
+  @@map("retention_policies")
 }
 
 model Session {
@@ -189,6 +285,62 @@ model AssistantMessage {
 
   @@index([userId, createdAt])
   @@map("assistant_messages")
+}
+
+enum GoalStatus {
+  active
+  completed
+  archived
+}
+
+enum HabitFrequency {
+  daily
+  weekly
+}
+
+model Goal {
+  id          String     @id @default(cuid())
+  userId      String
+  title       String
+  description String?    @db.Text
+  targetDate  DateTime?  @db.Date
+  status      GoalStatus @default(active)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status, updatedAt])
+  @@map("goals")
+}
+
+model Habit {
+  id          String         @id @default(cuid())
+  userId      String
+  title       String
+  description String?        @db.Text
+  frequency   HabitFrequency @default(daily)
+  targetCount Int            @default(1)
+  active      Boolean        @default(true)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  completions HabitCompletion[]
+
+  @@index([userId, active, updatedAt])
+  @@map("habits")
+}
+
+model HabitCompletion {
+  id        String   @id @default(cuid())
+  habitId   String
+  date      DateTime @db.Date
+  count     Int      @default(1)
+  createdAt DateTime @default(now())
+  habit     Habit    @relation(fields: [habitId], references: [id], onDelete: Cascade)
+
+  @@unique([habitId, date])
+  @@index([habitId, date])
+  @@map("habit_completions")
 }
 
 model Organization {
