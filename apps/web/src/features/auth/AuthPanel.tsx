@@ -3,6 +3,7 @@ import { accountSummarySchema, type AccountSummary } from "@platform/shared";
 import LearningPathPanel from "../learning-paths/LearningPathPanel.js";
 import PortfolioEvidencePanel from "../portfolio-evidence/PortfolioEvidencePanel.js";
 import ChallengesPanel from "../challenges/ChallengesPanel.js";
+import PersonalDashboard from "../dashboard/PersonalDashboard.js";
 
 type FormMode = "login" | "register" | "forgot" | "reset";
 
@@ -209,6 +210,7 @@ function AuthPanel() {
               </button>
             </div>
             <p className="account-email">{user.email} · {user.roles.join(", ")}</p>
+            <PersonalDashboard />
             <form className="profile-form" onSubmit={(event) => void saveProfile(event)}>
               <label>
                 Resumo profissional
