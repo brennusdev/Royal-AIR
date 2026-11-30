@@ -1,6 +1,46 @@
-# Plataforma de evidências técnicas
+# Elevare · evolução pessoal
 
-Aplicação em desenvolvimento para candidatos, avaliadores e empresas registrarem e revisarem competências com base em evidências práticas. O produto não promete emprego nem trata uma pontuação como medida universal de capacidade.
+Aplicação em desenvolvimento para acompanhar estudos, hábitos e desenvolvimento pessoal com apoio de uma conversa contextual com IA. O produto nasceu como uma plataforma de evidências técnicas e está evoluindo para um assistente pessoal de evolução: ele ajuda a transformar relatos e registros em pequenos próximos passos, sem substituir médicos, nutricionistas, psicólogos ou outros profissionais.
+
+> **Status importante:** o chat visual do MVP ainda usa uma resposta local demonstrativa. A persistência de mensagens e check-ins já está preparada no Prisma, mas a rota de API e a integração com um provedor de IA serão implementadas em uma próxima etapa. Não use dados reais sensíveis neste ambiente.
+
+## Visão rápida para estudar
+
+- `apps/web`: interface React. [App.tsx](apps/web/src/App.tsx) organiza a página e [WellbeingPanel.tsx](apps/web/src/features/wellbeing/WellbeingPanel.tsx) mostra o check-in e o chat demonstrativo.
+- `apps/api`: API Fastify. [app.ts](apps/api/src/app.ts) registra plugins, autenticação e rotas.
+- `packages/shared`: schemas e tipos compartilhados entre frontend e backend.
+- `prisma/schema.prisma`: modelos do PostgreSQL; migrations versionam alterações do banco.
+- `docker-compose.yml`: executa PostgreSQL, Mailpit, migrações, API e frontend.
+- `docs/`: decisões, arquitetura, segurança e estado de implementação.
+
+O produto não promete emprego, diagnóstico, peso ideal ou resultado clínico. Uma recomendação deve ser vista como orientação geral e sempre respeitar o contexto e o consentimento da pessoa.
+
+## O que o MVP faz
+
+O MVP é a primeira versão pequena, funcional e testável do produto. Ele não tenta analisar a vida inteira da pessoa de uma vez. A primeira experiência combina:
+
+1. **Conta e privacidade:** cadastro, confirmação por e-mail, login, logout e recuperação de senha.
+2. **Perfil:** informações básicas e preferências do usuário.
+3. **Check-in:** horas de sono, energia e minutos de foco.
+4. **Chat contextual:** espaço para relatar como a pessoa está e receber um próximo passo pequeno. Atualmente a resposta é simulada no navegador; não há diagnóstico nem chamada externa de IA.
+5. **Estudos:** trilhas demonstrativas, etapas e progresso autorrelatado.
+6. **Portfólio e desafios:** registros privados de práticas, projetos e rascunhos.
+
+### Como usar a interface
+
+1. Suba o projeto seguindo [Instalação e execução](#instalação-e-execução).
+2. Abra `http://localhost:5173`.
+3. Crie uma conta e confirme o e-mail pelo Mailpit em `http://localhost:8025`.
+4. Entre na conta e explore perfil, trilhas, desafios e evidências.
+5. Use o painel de acompanhamento para registrar sono/energia/foco e conversar com o assistente.
+6. Observe que o chat atual perde o estado ao recarregar a página; isso é proposital nesta etapa demonstrativa.
+
+### Como interpretar o acompanhamento
+
+- Um registro isolado não prova uma tendência; compare vários dias.
+- O painel serve para reflexão e planejamento, não para pontuar o valor da pessoa.
+- Relações entre sono, energia, foco e estudos só devem ser tratadas como hipóteses até serem validadas com mais dados.
+- Sintomas, sofrimento emocional, questões alimentares ou decisões de saúde exigem um profissional qualificado.
 
 ## Estado atual
 
@@ -42,6 +82,29 @@ Para executar API e frontend pelo npm em vez de contêineres, inicie `db` e `mai
 
 O endpoint `GET /api/v1/health` verifica se a API está ativa; `GET /api/v1/health/ready` também testa o banco. A especificação OpenAPI está em `GET /api/v1/openapi.json`.
 
+## Fluxo técnico: do navegador ao banco
+
+1. O React renderiza `App` e os componentes de cada funcionalidade.
+2. O frontend chama endpoints `/api/v1/...` com `fetch` e cookies de sessão.
+3. O Fastify recebe a requisição, valida o corpo com Zod e verifica a sessão.
+4. Os módulos de rota delegam operações aos stores Prisma, em vez de espalhar SQL pela aplicação.
+5. O Prisma traduz as operações para PostgreSQL usando o schema e as migrations.
+6. O backend devolve JSON; o frontend atualiza o estado React e a tela.
+
+O arquivo [routes.ts](apps/api/src/modules/auth/routes.ts) é um bom lugar para estudar validação, autenticação e cookies. As rotas de evolução ficam em `apps/api/src/modules/wellbeing/routes.ts`: `GET/POST /api/v1/my/wellbeing/check-ins` registra check-ins e `GET/POST /api/v1/my/assistant/messages` lê e persiste a conversa. O provedor opcional em `assistant-provider.ts` recebe apenas a mensagem e um contexto limitado de check-ins e mensagens recentes autorizados pelo próprio usuário; em falhas, usa resposta local. O [prisma-store.ts](apps/api/src/modules/auth/prisma-store.ts) mostra como a API fica separada do acesso ao banco. O [platform-runtime.ts](apps/api/src/platform-runtime.ts) conecta configuração, Prisma, e-mail e Fastify.
+
+## Comentários e aprendizado
+
+Sim: vale comentar o código para estudar, mas comentários devem explicar **por que** algo existe, uma decisão de segurança ou o fluxo que não é óbvio. Não é útil comentar cada linha repetindo o que o código já diz. Neste projeto, prefira:
+
+- comentários curtos em decisões de arquitetura e privacidade;
+- tipos e nomes claros para explicar a intenção;
+- documentação de endpoints e exemplos no README;
+- testes para registrar comportamentos esperados;
+- evitar comentários desatualizados quando a implementação mudar.
+
+Para aprender por etapas, comece por `apps/web/src/App.tsx`, depois `WellbeingPanel.tsx`, `apps/api/src/app.ts`, autenticação e, por fim, `prisma/schema.prisma`. Faça uma alteração pequena, rode `npm run typecheck` e observe o resultado antes de avançar.
+
 ## Comandos de qualidade
 
 - `npm run lint`
@@ -63,6 +126,20 @@ O Compose de desenvolvimento inclui PostgreSQL, Mailpit, API e frontend. Código
 - Recuperação usa token de uso único e revoga as sessões existentes.
 - `GET /api/v1/auth/me` e `PATCH /api/v1/profile` acessam apenas a conta autenticada; perfis começam privados.
 - Os textos aceitos durante cadastro são rascunhos de desenvolvimento, não documentos jurídicos finais. Exportação e exclusão ainda não estão disponíveis.
+
+## Variáveis de ambiente
+
+Copie `.env.example` para `.env`. Nunca publique o `.env` nem coloque senhas, tokens ou chaves de IA no código. As variáveis principais são:
+
+- `DATABASE_URL`: conexão do PostgreSQL.
+- `API_HOST` e `API_PORT`: endereço da API.
+- `WEB_ORIGIN`: origem permitida pelo CORS e pela proteção de origem.
+- `SMTP_URL` e `EMAIL_FROM`: envio local de confirmação e recuperação.
+- `TERMS_VERSION` e `PRIVACY_VERSION`: versões dos textos aceitos.
+- `SESSION_COOKIE_SECURE`: use `false` localmente com HTTP; em produção, use HTTPS e `true`.
+- `AI_PROVIDER_URL`: URL opcional de uma API compatível com `chat/completions`.
+- `AI_PROVIDER_API_KEY`: chave opcional, mantida somente no backend; nunca coloque no frontend ou Git.
+- `AI_MODEL`: nome do modelo enviado ao provedor. Sem URL e chave, o sistema usa o fallback local.
 
 ## Documentação
 
