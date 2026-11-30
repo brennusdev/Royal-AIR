@@ -16,6 +16,13 @@
 - Arquivo `.env` ignorado pelo Git; `.env.example` contém valores locais fictícios.
 - `/health/ready` testa o banco sem expor informações de conexão.
 
+## Controles preparados para produção
+
+- A migração adiciona credencial TOTP criptografada com AES-256-GCM (chave somente em `MFA_ENCRYPTION_KEY`) e códigos de recuperação armazenados apenas como HMAC; a UI/rotas de enrollment e verificação ainda precisam ser integradas ao fluxo de login antes de habilitar MFA.
+- `AuditEvent` registra ações de autenticação, privacidade, segurança e conta sem armazenar tokens, senhas ou conteúdo; a instrumentação completa de todas as rotas é uma tarefa operacional de integração.
+- `AccountDeletionJob` e `scripts/purge-retention.mjs` fornecem base para processamento assíncrono e purga segura. O job deve ser executado por scheduler controlado, com lock/idempotência e aprovação de retenção.
+- Segredos, backups, alertas e armazenamento de logs permanecem externos ao repositório.
+
 ## Limitações que impedem uso em produção
 
 - Não usar dados reais: não há exportação/exclusão de conta, MFA, retenção configurada nem resposta operacional a incidentes.
