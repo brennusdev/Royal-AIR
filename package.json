@@ -26,6 +26,7 @@
     "db:migrate": "prisma migrate dev",
     "db:migrate:deploy": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
+    "db:purge-retention": "node scripts/purge-retention.mjs",
     "db:setup": "npm run db:generate && npm run db:migrate && npm run db:seed"
   },
   "devDependencies": {
