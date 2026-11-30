@@ -12,6 +12,14 @@ Este documento registra decisões técnicas iniciais, não constitui parecer jur
 - Definir retenção por categoria antes do lançamento e permitir revisão jurídica.
 - Registrar acessos relevantes a perfis compartilhados sem copiar conteúdo sensível para logs.
 
+## Controles implementados no MVP
+
+A pessoa autenticada pode baixar uma exportação JSON em `GET /api/v1/auth/export` e excluir a conta em `DELETE /api/v1/auth/account`. As relações próprias usam cascata Prisma. Check-ins e mensagens do assistente têm exclusão individual/coletiva. O processamento por provedor externo de IA exige consentimento explícito versionado e pode ser retirado.
+
+## Controles preparados para implementação
+
+O schema agora modela auditoria (`AuditEvent`), retenção configurável (`RetentionPolicy`), MFA TOTP sem segredo em texto puro e solicitação de exclusão assíncrona (`AccountDeletionJob`). `npm run db:purge-retention` é um comando idempotente para scheduler, mas deve ser configurado com revisão de retenção, backups e observabilidade externos.
+
 ## Limitações atuais
 
-A API armazena contas/perfis privados e registros de portfólio autorrelatados, que o próprio candidato pode remover individualmente. Ainda não há exportação nem exclusão de conta, e não há compartilhamento desses registros com recrutadores. A interface/protótipo legado com `localStorage` permanece separada e não é cadastro seguro. A avaliação de finalidade, base legal, retenção, operadores e direitos do titular requer validação jurídica e de privacidade antes de qualquer lançamento.
+A interface/protótipo legado com `localStorage` permanece separada e não é cadastro seguro. Exclusão de backups, retenção legal, auditoria, filas assíncronas e revisão de operadores ainda requerem implementação e validação jurídica antes de lançamento.
