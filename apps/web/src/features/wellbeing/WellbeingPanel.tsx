@@ -14,6 +14,7 @@ const starterMessages: Message[] = [
 ];
 
 function WellbeingPanel() {
+  const [aiConsent, setAiConsent] = useState(false);
   // O estado local mantém o protótipo simples. A próxima etapa substituirá isto por chamadas à API.
   const [messages, setMessages] = useState<Message[]>(starterMessages);
   const [input, setInput] = useState("");
@@ -23,22 +24,14 @@ function WellbeingPanel() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notifications, setNotifications] = useState(() => localStorage.getItem("elevare-notifications") === "true");
-  const [checkIns, setCheckIns] = useState<WellbeingCheckIn[]>([]);
-  const [editingId, setEditingId] = useState<string | null>(null);
+  const [, setCheckIns] = useState<WellbeingCheckIn[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     Promise.all([fetch("/api/v1/my/assistant/messages", { credentials: "include" }), fetch("/api/v1/my/wellbeing/check-ins", { credentials: "include" })]).then(async ([messagesResponse, checkInsResponse]) => { const history = await readApi(messagesResponse, (body) => { if (typeof body !== "object" || body === null || !("messages" in body) || !Array.isArray(body.messages)) throw new Error("Histórico inválido."); return body.messages.map((item) => assistantMessageSchema.parse(item)); }); const checkInsBody = await readApi(checkInsResponse, (body) => { if (typeof body !== "object" || body === null || !("checkIns" in body) || !Array.isArray(body.checkIns)) throw new Error("Histórico inválido."); return body.checkIns.map((item) => wellbeingCheckInSchema.parse(item)); }); setCheckIns(checkInsBody); setLoading(false); if (history.length) setMessages(history.map((item: AssistantMessage) => ({ role: item.role, text: item.content }))); }).catch((reason: unknown) => { setError(reason instanceof Error ? reason.message : "Não foi possível carregar o acompanhamento."); setLoading(false); });
     /* Chat history and check-in history load together so the panel has one consistent state. */
-    /* eslint-disable-next-line react-hooks/exhaustive-deps */
   }, []);
 
-  useEffect(() => {
-    fetch("/api/v1/my/assistant/messages", { credentials: "include" }).then((response) => readApi(response, (body) => {
-      if (typeof body !== "object" || body === null || !("messages" in body) || !Array.isArray(body.messages)) throw new Error("Histórico inválido.");
-      return body.messages.map((item) => assistantMessageSchema.parse(item));
-    })).then((history) => { if (history.length) setMessages(history.map((item: AssistantMessage) => ({ role: item.role, text: item.content }))); }).catch(() => undefined);
-  }, []);
 
   async function saveCheckIn(): Promise<void> {
     setSaving(true);
@@ -47,6 +40,11 @@ function WellbeingPanel() {
       const response = await fetch("/api/v1/my/wellbeing/check-ins", { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sleepHours: Number(sleep), energy, focusMinutes: focus ? 25 : 0 }) });
       await readApi(response, (body) => { if (typeof body !== "object" || body === null || !("checkIn" in body)) throw new Error("Check-in inválido."); return wellbeingCheckInSchema.parse(body.checkIn); });
     } catch { setError("Não foi possível salvar agora. Tente novamente."); } finally { setSaving(false); }
+  }
+
+  async function setConsent(granted: boolean): Promise<void> {
+    await fetch("/api/v1/auth/consent/ai-processing", { method: "POST", credentials: "include", headers: { "Content-Type": "application/json", origin: window.location.origin }, body: JSON.stringify({ granted }) });
+    setAiConsent(granted);
   }
 
   async function sendMessage(event: FormEvent<HTMLFormElement>): Promise<void> {
@@ -67,7 +65,7 @@ function WellbeingPanel() {
         <div><p className="eyebrow">SEU ACOMPANHAMENTO</p><h3 id="wellbeing-title">Como você está evoluindo?</h3><p>Comece pelo check-in de hoje. Depois, converse com o assistente para escolher um próximo passo.</p><p className="onboarding-hint">1. Registre sono, energia e foco · 2. Salve · 3. Conte como foi seu dia</p></div>
         <span className="wellbeing-score">MVP<br /><small>em construção</small></span>
       </div>
-      <div className="check-in-grid">{loading && <p>Carregando hist�rico...</p>}{error && <p role="alert">{error}</p>}
+      <div className="check-in-grid">{loading && <p>Carregando hist�rico...</p>}{error && <p role="alert">{error}</p>}
         <label>Horas de sono<input type="number" min="0" max="24" value={sleep} onChange={(event) => setSleep(event.target.value)} /></label>
         <label>Energia<select value={energy} onChange={(event) => setEnergy(event.target.value)}><option>Baixa</option><option>Regular</option><option>Boa</option><option>Excelente</option></select></label>
         <button className={`check-in-action${focus ? " is-complete" : ""}`} type="button" onClick={() => setFocus((value) => !value)}>{focus ? "✓ Foco registrado" : "Registrar 25 min de foco"}</button>
@@ -82,7 +80,8 @@ function WellbeingPanel() {
         <div className="assistant-chat">
           <div className="chat-header"><span className="online-dot" /> Assistente de evolução <small>orientação geral</small></div>
           <div className="chat-messages" aria-live="polite" aria-busy={saving}>{messages.map((message, index) => <p className={`chat-message chat-message-${message.role}`} key={`${message.role}-${index}`}><span className="sr-only">{message.role === "assistant" ? "Assistente: " : "Você: "}</span>{message.text}</p>)}</div>
-          <form className="chat-form" onSubmit={sendMessage}><input value={input} onChange={(event) => setInput(event.target.value)} placeholder="O que está acontecendo hoje?" aria-label="Mensagem para o assistente" maxLength={1000} disabled={saving} /><button className="primary-link" type="submit" disabled={saving || !input.trim()}>{saving ? "Enviando..." : "Enviar"} <span aria-hidden="true">→</span></button></form>
+          <label className="checkbox-label"><input type="checkbox" checked={aiConsent} onChange={(event) => void setConsent(event.target.checked)} /> Permitir processamento das mensagens do assistente por IA</label>
+      <form className="chat-form" onSubmit={sendMessage}><input value={input} onChange={(event) => setInput(event.target.value)} placeholder="O que está acontecendo hoje?" aria-label="Mensagem para o assistente" maxLength={1000} disabled={saving} /><button className="primary-link" type="submit" disabled={saving || !input.trim()}>{saving ? "Enviando..." : "Enviar"} <span aria-hidden="true">→</span></button></form>
         </div>
         <aside className="next-step-card"><span className="card-label">PRÓXIMO PASSO</span><h4>Escolha uma ação pequena</h4><p>O acompanhamento combina sono, energia, foco e seus objetivos para orientar a próxima conversa.</p><span className="privacy-hint">Seus registros são privados por padrão.</span></aside>
       </div>
@@ -91,5 +90,7 @@ function WellbeingPanel() {
 }
 
 export default WellbeingPanel;
+
+
 
 
