@@ -98,6 +98,8 @@ model User {
   learningPlans      CandidateLearningPlan[]
   portfolioEvidence PortfolioEvidence[]
   challengeAttempts ChallengeAttempt[]
+  wellbeingCheckIns WellbeingCheckIn[]
+  assistantMessages AssistantMessage[]
   createdAt          DateTime                @default(now())
   updatedAt          DateTime                @updatedAt
 
@@ -149,11 +151,42 @@ model CandidateProfile {
   headline       String?
   region         String?
   isDiscoverable Boolean  @default(false)
+  primaryGoal    String?
+  ageRange       String?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("candidate_profiles")
+}
+
+model WellbeingCheckIn {
+  id           String   @id @default(cuid())
+  userId       String
+  sleepHours   Float?
+  energy       String?
+  focusMinutes Int      @default(0)
+  note         String?  @db.Text
+  checkInDate  DateTime @default(now()) @db.Date
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, checkInDate])
+  @@index([userId, createdAt])
+  @@map("wellbeing_check_ins")
+}
+
+model AssistantMessage {
+  id        String   @id @default(cuid())
+  userId    String
+  role      String
+  content   String   @db.Text
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("assistant_messages")
 }
 
 model Organization {
