@@ -46,7 +46,7 @@ O MVP é a primeira versão pequena, funcional e testável do produto. Ele não 
 
 A especificação do produto está em `docs/implementation-status.md`. A interface HTML antiga em `Backend/` e o script MySQL em `BancoDeDados/banco.sql` são protótipos legados; a aplicação nova está sendo construída em `apps/web`, `apps/api`, `packages/shared` e `prisma/`.
 
-Cadastro de candidato, confirmação de e-mail, login/logout, recuperação de senha por e-mail, edição do próprio perfil, trilhas autorrelatadas e desafios fictícios com rascunho/envio privado já têm uma implementação inicial. A plataforma continua em desenvolvimento: não oferece exportação/exclusão de conta, MFA, avaliação por avaliadores, perfis para recrutadores ou fluxos de contratação. A integração Vercel está preparada em código, mas nenhum deployment foi criado. Não use dados reais; consulte [o estado e os limites](docs/implementation-status.md).
+Cadastro de candidato, confirmação de e-mail, login/logout, recuperação de senha por e-mail, edição do próprio perfil, trilhas autorrelatadas e desafios fictícios com rascunho/envio privado já têm uma implementação inicial. A plataforma continua em desenvolvimento: oferece exportação JSON e controles preparados para MFA TOTP, auditoria, retenção e exclusão assíncrona; as rotas/UI de MFA e o worker de exclusão ainda precisam ser integrados e operados. Avaliação por avaliadores, perfis para recrutadores e fluxos de contratação permanecem pendentes. A integração Vercel está preparada em código, mas nenhum deployment foi criado. Não use dados reais; consulte [o estado e os limites](docs/implementation-status.md).
 
 ## Trilhas de estudo
 
@@ -125,7 +125,9 @@ O Compose de desenvolvimento inclui PostgreSQL, Mailpit, API e frontend. Código
 - Senhas são derivadas com scrypt; sessões usam cookie `HttpOnly`, `SameSite=Lax`, token aleatório e hash persistido no banco.
 - Recuperação usa token de uso único e revoga as sessões existentes.
 - `GET /api/v1/auth/me` e `PATCH /api/v1/profile` acessam apenas a conta autenticada; perfis começam privados.
-- Os textos aceitos durante cadastro são rascunhos de desenvolvimento, não documentos jurídicos finais. Exportação e exclusão ainda não estão disponíveis.
+- `GET /api/v1/auth/export` baixa os dados da conta em JSON e `DELETE /api/v1/auth/account` remove permanentemente os dados em cascata; confirme a retenção legal e backups antes de produção.
+- O processamento por provedor externo de IA exige consentimento explícito em `POST /api/v1/auth/consent/ai-processing`; sem consentimento, o assistente não processa mensagens.
+- Os textos aceitos durante cadastro são rascunhos de desenvolvimento, não documentos jurídicos finais.
 
 ## Variáveis de ambiente
 
