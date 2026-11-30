@@ -170,6 +170,29 @@ export function createPrismaAuthStore(prisma: PrismaClient): AuthStore {
       });
     },
 
+    async exportUserData(userId) {
+      const user = await prisma.user.findUnique({
+        where: { id: userId },
+        include: { consentRecords: true, candidateProfile: true, wellbeingCheckIns: true, assistantMessages: true, goals: true, habits: { include: { completions: true } }, learningPlans: { include: { steps: true } }, portfolioEvidence: true, challengeAttempts: true, organizationMember: true }
+      });
+      if (!user) throw new Error("Account not found");
+      const safeUser = { ...user, passwordHash: undefined };
+      return { exportedAt: new Date().toISOString(), account: safeUser };
+    },
+
+    async deleteAccount(userId) {
+      await prisma.user.delete({ where: { id: userId } });
+    },
+
+    async setAiProcessingConsent(userId, granted, version) {
+      await prisma.consentRecord.create({ data: { userId, type: "ai_processing", version, ...(granted ? {} : { withdrawnAt: new Date() }) } });
+    },
+
+    async hasAiProcessingConsent(userId) {
+      const record = await prisma.consentRecord.findFirst({ where: { userId, type: "ai_processing", withdrawnAt: null }, orderBy: { grantedAt: "desc" } });
+      return Boolean(record);
+    },
+
     async updateProfile(userId, changes: ProfileChanges) {
       const { displayName, ...profileChanges } = changes;
       const user = await prisma.$transaction(async (transaction) => {
