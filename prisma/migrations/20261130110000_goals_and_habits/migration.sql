@@ -1,0 +1,12 @@
+CREATE TYPE "GoalStatus" AS ENUM ('active', 'completed', 'archived');
+CREATE TYPE "HabitFrequency" AS ENUM ('daily', 'weekly');
+CREATE TABLE "goals" ("id" TEXT NOT NULL, "userId" TEXT NOT NULL, "title" TEXT NOT NULL, "description" TEXT, "targetDate" DATE, "status" "GoalStatus" NOT NULL DEFAULT 'active', "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, CONSTRAINT "goals_pkey" PRIMARY KEY ("id"));
+CREATE TABLE "habits" ("id" TEXT NOT NULL, "userId" TEXT NOT NULL, "title" TEXT NOT NULL, "description" TEXT, "frequency" "HabitFrequency" NOT NULL DEFAULT 'daily', "targetCount" INTEGER NOT NULL DEFAULT 1, "active" BOOLEAN NOT NULL DEFAULT true, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, CONSTRAINT "habits_pkey" PRIMARY KEY ("id"));
+CREATE TABLE "habit_completions" ("id" TEXT NOT NULL, "habitId" TEXT NOT NULL, "date" DATE NOT NULL, "count" INTEGER NOT NULL DEFAULT 1, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, CONSTRAINT "habit_completions_pkey" PRIMARY KEY ("id"));
+CREATE INDEX "goals_userId_status_updatedAt_idx" ON "goals"("userId", "status", "updatedAt");
+CREATE INDEX "habits_userId_active_updatedAt_idx" ON "habits"("userId", "active", "updatedAt");
+CREATE UNIQUE INDEX "habit_completions_habitId_date_key" ON "habit_completions"("habitId", "date");
+CREATE INDEX "habit_completions_habitId_date_idx" ON "habit_completions"("habitId", "date");
+ALTER TABLE "goals" ADD CONSTRAINT "goals_userId_fkey" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "habits" ADD CONSTRAINT "habits_userId_fkey" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "habit_completions" ADD CONSTRAINT "habit_completions_habitId_fkey" FOREIGN KEY ("habitId") REFERENCES "habits"("id") ON DELETE CASCADE ON UPDATE CASCADE;
