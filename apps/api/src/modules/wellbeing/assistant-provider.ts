@@ -1,6 +1,8 @@
 export interface AssistantContext {
   recentCheckIns: Array<{ sleepHours: number | null; energy: string | null; focusMinutes: number; note: string | null; createdAt: string }>;
   recentMessages: Array<{ role: "user" | "assistant"; content: string }>;
+  goals: Array<{ title: string; description: string | null; status: string }>;
+  habits: Array<{ title: string; frequency: string; completedToday: boolean }>;
 }
 
 export interface AssistantProvider {
