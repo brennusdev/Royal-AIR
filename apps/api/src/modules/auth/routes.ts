@@ -85,6 +85,10 @@ export interface AuthStore {
   findSession(tokenHash: string): Promise<AuthenticatedSession | null>;
   revokeSession(id: string): Promise<void>;
   updateProfile(userId: string, changes: z.infer<typeof profileSchema>): Promise<AccountRecord>;
+  exportUserData?(userId: string): Promise<unknown>;
+  deleteAccount?(userId: string): Promise<void>;
+  setAiProcessingConsent?(userId: string, granted: boolean, version: string): Promise<void>;
+  hasAiProcessingConsent?(userId: string): Promise<boolean>;
 }
 
 export interface Mailer {
@@ -287,6 +291,33 @@ export async function registerAuthRoutes(app: FastifyInstance, options: AuthOpti
     if (session) {
       await options.store.revokeSession(session.id);
     }
+    clearSessionCookie(reply, options.cookieSecure);
+    return reply.code(204).send();
+  });
+
+  app.get("/api/v1/auth/export", async (request, reply) => {
+    const session = await getAuthenticatedSession(request, options.store);
+    if (!session) return reply.code(401).send({ error: "Authentication required." });
+    if (!options.store.exportUserData) return reply.code(501).send({ error: "Data export is not configured." });
+    reply.header("Content-Disposition", `attachment; filename="account-export-${session.user.id}.json"`);
+    reply.header("Cache-Control", "no-store");
+    return reply.send(await options.store.exportUserData(session.user.id));
+  });
+
+  app.post("/api/v1/auth/consent/ai-processing", { preHandler: sameOrigin }, async (request, reply) => {
+    const session = await getAuthenticatedSession(request, options.store);
+    if (!session) return reply.code(401).send({ error: "Authentication required." });
+    if (!options.store.setAiProcessingConsent) return reply.code(501).send({ error: "AI consent is not configured." });
+    const input = z.object({ granted: z.boolean() }).strict().parse(request.body);
+    await options.store.setAiProcessingConsent(session.user.id, input.granted, options.privacyVersion);
+    return reply.code(200).send({ aiProcessingConsent: input.granted });
+  });
+
+  app.delete("/api/v1/auth/account", { preHandler: sameOrigin }, async (request, reply) => {
+    const session = await getAuthenticatedSession(request, options.store);
+    if (!session) return reply.code(401).send({ error: "Authentication required." });
+    if (!options.store.deleteAccount) return reply.code(501).send({ error: "Account deletion is not configured." });
+    await options.store.deleteAccount(session.user.id);
     clearSessionCookie(reply, options.cookieSecure);
     return reply.code(204).send();
   });
