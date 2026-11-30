@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import AuthPanel from "./features/auth/AuthPanel.js";
+import WellbeingPanel from "./features/wellbeing/WellbeingPanel.js";
 
 type ApiStatus = "checking" | "available" | "unavailable";
 
@@ -55,7 +56,7 @@ function App() {
       <header className="topbar">
         <a className="wordmark" href="#inicio" aria-label="Início">
           <span className="wordmark-icon" aria-hidden="true">P</span>
-          <span>Plataforma<span className="wordmark-light"> de evidências</span></span>
+          <span>Elevare<span className="wordmark-light"> · evolução pessoal</span></span>
         </a>
         <nav aria-label="Navegação principal">
           <a href="#como-funciona">Como funciona</a>
@@ -109,6 +110,7 @@ function App() {
         </section>
 
         <AuthPanel />
+        <WellbeingPanel />
 
         <section className="how-section" id="como-funciona">
           <div className="section-heading">
@@ -143,7 +145,7 @@ function App() {
       <footer>
         <a className="wordmark footer-wordmark" href="#inicio">
           <span className="wordmark-icon" aria-hidden="true">P</span>
-          <span>Plataforma<span className="wordmark-light"> de evidências</span></span>
+          <span>Elevare<span className="wordmark-light"> · evolução pessoal</span></span>
         </a>
         <span>Fundação inicial · Conteúdo de demonstração</span>
       </footer>
