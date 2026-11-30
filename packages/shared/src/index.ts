@@ -89,6 +89,27 @@ export const portfolioEvidenceSchema = z.object({
   createdAt: z.string().datetime()
 });
 
+export const wellbeingCheckInSchema = z.object({
+  id: z.string(),
+  sleepHours: z.number().nullable(),
+  energy: z.string().nullable(),
+  focusMinutes: z.number().int().nonnegative(),
+  note: z.string().nullable(),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  createdAt: z.string().datetime(),
+  updatedAt: z.string().datetime()
+});
+
+export const assistantMessageSchema = z.object({
+  id: z.string(),
+  role: z.enum(["user", "assistant"]),
+  content: z.string(),
+  createdAt: z.string().datetime()
+});
+
+export type WellbeingCheckIn = z.infer<typeof wellbeingCheckInSchema>;
+export type AssistantMessage = z.infer<typeof assistantMessageSchema>;
+
 export const challengeSchema = z.object({
   id: z.string(),
   slug: z.string(),
