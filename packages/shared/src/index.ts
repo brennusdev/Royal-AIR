@@ -110,6 +110,19 @@ export const assistantMessageSchema = z.object({
 export type WellbeingCheckIn = z.infer<typeof wellbeingCheckInSchema>;
 export type AssistantMessage = z.infer<typeof assistantMessageSchema>;
 
+export const goalSchema = z.object({
+  id: z.string(), title: z.string(), description: z.string().nullable(),
+  targetDate: z.string().regex(/^\\d{4}-\\d{2}-\\d{2}$/).nullable(),
+  status: z.enum(["active", "completed", "archived"]), createdAt: z.string().datetime(), updatedAt: z.string().datetime()
+});
+export const habitSchema = z.object({
+  id: z.string(), title: z.string(), description: z.string().nullable(),
+  frequency: z.enum(["daily", "weekly"]), targetCount: z.number().int().positive(), active: z.boolean(),
+  completedToday: z.boolean(), completionCount: z.number().int().nonnegative(), createdAt: z.string().datetime(), updatedAt: z.string().datetime()
+});
+export type Goal = z.infer<typeof goalSchema>;
+export type Habit = z.infer<typeof habitSchema>;
+
 export const challengeSchema = z.object({
   id: z.string(),
   slug: z.string(),
