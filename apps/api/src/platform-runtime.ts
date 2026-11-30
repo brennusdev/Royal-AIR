@@ -9,6 +9,8 @@ import { createPrismaAuthStore } from "./modules/auth/prisma-store.js";
 import { createPrismaLearningPathStore } from "./modules/learning-paths/prisma-store.js";
 import { createPrismaPortfolioEvidenceStore } from "./modules/portfolio-evidence/prisma-store.js";
 import { createPrismaChallengeStore } from "./modules/challenges/prisma-store.js";
+import { createPrismaWellbeingStore } from "./modules/wellbeing/prisma-store.js";
+import { createOpenAiCompatibleProvider } from "./modules/wellbeing/assistant-provider.js";
 
 export interface PlatformRuntime {
   app: FastifyInstance;
@@ -20,6 +22,13 @@ export async function createPlatformRuntime(environment: Environment): Promise<P
   const prisma = new PrismaClientConstructor({ adapter });
   const transport = environment.SMTP_URL
     ? createTransport(environment.SMTP_URL)
+    : undefined;
+  const assistantProvider = environment.AI_PROVIDER_URL && environment.AI_PROVIDER_API_KEY
+    ? createOpenAiCompatibleProvider({
+        url: environment.AI_PROVIDER_URL,
+        apiKey: environment.AI_PROVIDER_API_KEY,
+        model: environment.AI_MODEL
+      })
     : undefined;
   const app = await createApp({
     webOrigin: environment.WEB_ORIGIN,
@@ -43,6 +52,8 @@ export async function createPlatformRuntime(environment: Environment): Promise<P
     learningPaths: createPrismaLearningPathStore(prisma),
     portfolioEvidence: createPrismaPortfolioEvidenceStore(prisma),
     challenges: createPrismaChallengeStore(prisma),
+    wellbeing: createPrismaWellbeingStore(prisma),
+    assistantProvider,
     checkDatabase: async () => {
       await prisma.$queryRaw`SELECT 1`;
     }
