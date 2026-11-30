@@ -16,6 +16,7 @@ import {
 import { registerChallengeRoutes, type ChallengeStore } from "./modules/challenges/routes.js";
 import { registerWellbeingRoutes, type WellbeingStore } from "./modules/wellbeing/routes.js";
 import type { AssistantProvider } from "./modules/wellbeing/assistant-provider.js";
+import { registerGoalsHabitsRoutes, type GoalsHabitsStore } from "./modules/goals-habits/routes.js";
 
 export interface AppOptions {
   webOrigin: string;
@@ -25,6 +26,7 @@ export interface AppOptions {
   portfolioEvidence?: PortfolioEvidenceStore;
   challenges?: ChallengeStore;
   wellbeing?: WellbeingStore;
+  goalsHabits?: GoalsHabitsStore;
   assistantProvider?: AssistantProvider | undefined;
   logLevel?: "fatal" | "error" | "warn" | "info" | "debug" | "trace" | "silent";
 }
@@ -67,11 +69,15 @@ export async function createApp(options: AppOptions): Promise<FastifyInstance> {
         webOrigin: options.webOrigin
       });
     }
+    if (options.goalsHabits) {
+      await registerGoalsHabitsRoutes(app, { authStore: options.auth.store, store: options.goalsHabits, webOrigin: options.webOrigin });
+    }
     if (options.wellbeing) {
       await registerWellbeingRoutes(app, {
         authStore: options.auth.store,
         wellbeingStore: options.wellbeing,
         assistantProvider: options.assistantProvider,
+                goalsHabitsStore: options.goalsHabits,
         webOrigin: options.webOrigin
       });
     }
