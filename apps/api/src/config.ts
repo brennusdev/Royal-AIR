@@ -16,7 +16,12 @@ const environmentSchema = z.object({
   SESSION_COOKIE_SECURE: z.stringbool().optional(),
   AI_PROVIDER_URL: z.string().url().optional(),
   AI_PROVIDER_API_KEY: z.string().min(1).optional(),
-  AI_MODEL: z.string().min(1).default("evolution-assistant")
+  AI_MODEL: z.string().min(1).default("evolution-assistant"),
+  MFA_ENCRYPTION_KEY: z.string().optional(),
+  RETENTION_AUDIT_DAYS: z.coerce.number().int().positive().default(730),
+  RETENTION_TOKEN_DAYS: z.coerce.number().int().positive().default(2),
+  RETENTION_SESSION_DAYS: z.coerce.number().int().positive().default(30),
+  MONITORING_DSN: z.string().url().optional()
 }).superRefine((environment, context) => {
   const isProductionDeployment = environment.VERCEL_ENV
     ? environment.VERCEL_ENV === "production"
