@@ -26,7 +26,6 @@ function WellbeingPanel() {
   const [checkIns, setCheckIns] = useState<WellbeingCheckIn[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     Promise.all([fetch("/api/v1/my/assistant/messages", { credentials: "include" }), fetch("/api/v1/my/wellbeing/check-ins", { credentials: "include" })]).then(async ([messagesResponse, checkInsResponse]) => { const history = await readApi(messagesResponse, (body) => { if (typeof body !== "object" || body === null || !("messages" in body) || !Array.isArray(body.messages)) throw new Error("Histórico inválido."); return body.messages.map((item) => assistantMessageSchema.parse(item)); }); const checkInsBody = await readApi(checkInsResponse, (body) => { if (typeof body !== "object" || body === null || !("checkIns" in body) || !Array.isArray(body.checkIns)) throw new Error("Histórico inválido."); return body.checkIns.map((item) => wellbeingCheckInSchema.parse(item)); }); setCheckIns(checkInsBody); setLoading(false); if (history.length) setMessages(history.map((item: AssistantMessage) => ({ role: item.role, text: item.content }))); }).catch((reason: unknown) => { setError(reason instanceof Error ? reason.message : "Não foi possível carregar o acompanhamento."); setLoading(false); });
