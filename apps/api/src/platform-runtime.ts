@@ -11,6 +11,7 @@ import { createPrismaPortfolioEvidenceStore } from "./modules/portfolio-evidence
 import { createPrismaChallengeStore } from "./modules/challenges/prisma-store.js";
 import { createPrismaWellbeingStore } from "./modules/wellbeing/prisma-store.js";
 import { createOpenAiCompatibleProvider } from "./modules/wellbeing/assistant-provider.js";
+import { createPrismaGoalsHabitsStore } from "./modules/goals-habits/prisma-store.js";
 
 export interface PlatformRuntime {
   app: FastifyInstance;
@@ -53,6 +54,7 @@ export async function createPlatformRuntime(environment: Environment): Promise<P
     portfolioEvidence: createPrismaPortfolioEvidenceStore(prisma),
     challenges: createPrismaChallengeStore(prisma),
     wellbeing: createPrismaWellbeingStore(prisma),
+    goalsHabits: createPrismaGoalsHabitsStore(prisma),
     assistantProvider,
     checkDatabase: async () => {
       await prisma.$queryRaw`SELECT 1`;
