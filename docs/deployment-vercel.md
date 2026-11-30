@@ -46,6 +46,12 @@ Use `DATABASE_URL` de runtime/comandos de banco com privilégio mínimo; nunca c
 5. Verifique logs e limites de duração/recursos da Function; não registre tokens, senhas nem corpos de requisição.
 6. Só promova um deployment depois de aprovar documentos legais, retenção, exclusão/exportação, segurança, backups e atendimento operacional.
 
+## Controles preparados no código
+
+- `MFA_ENCRYPTION_KEY`, retenção e `MONITORING_DSN` estão documentados no `.env.example`; gere e armazene valores reais no painel Vercel, nunca no Git.
+- A migração de produção inclui auditoria, MFA, jobs de exclusão e políticas de retenção. O comando `npm run db:purge-retention` pode ser chamado por um scheduler externo autenticado; a Vercel não executa esse agendamento automaticamente neste repositório.
+- O `vercel.json` continua configurando a Function e o frontend; nenhum deployment, backup, monitoramento ou domínio foi criado por estas alterações.
+
 ## Limitações conhecidas
 
 - A infraestrutura serverless não foi exercitada neste workspace e precisa ser verificada num Preview Vercel antes de produção.
