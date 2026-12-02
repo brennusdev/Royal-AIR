@@ -1,6 +1,8 @@
 # Estado de implementação
 
-Última atualização: 2026-10-24.
+Última atualização: 2026-12-02.
+
+> **Leitura deste documento:** `[x]` significa implementado e validado por comandos locais ou testes indicados. `[~]` significa preparado parcialmente, mas ainda sem fluxo completo ou validação externa. `[ ]` significa pendente. A existência de schema, documentação ou configuração não conta como conclusão operacional.
 
 ## Fase 0 — Planejamento técnico
 
@@ -30,15 +32,20 @@
 
 Esta fase entrega uma fundação técnica, não avaliação profissional, contratação ou integração de IA. Não usar para armazenar dados reais.
 
-## Fase 2 — Autenticação e autorização (em andamento)
+## Fase 2 — Autenticação, privacidade e autorização (implementação do MVP concluída; produção pendente)
 
 - [x] Cadastro de candidato, login, logout, confirmação de e-mail e redefinição de senha.
 - [x] Papel `candidate` atribuído no servidor; perfil próprio autenticado e privado por padrão.
 - [x] Sessões/tokens revogáveis, cookies HttpOnly, rate limit por rota e validação de origem em mutações.
-- [x] Aceite versionado dos documentos de desenvolvimento e testes de fluxos/autorização.
-- [ ] Executar fluxos contra PostgreSQL e Mailpit reais; a ausência de Docker bloqueia esta verificação local.
-- [ ] Concluir preferências de conta, exportação/exclusão e autorização de papéis/recursos de organização. Não há compartilhamento de perfil com recrutadores nesta fase.
-- [ ] Substituir/revisar juridicamente os textos de termos e privacidade; os documentos atuais são rascunhos.
+- [x] Aceite versionado dos documentos de desenvolvimento.
+- [x] Exportação JSON autenticada da conta.
+- [x] Exclusão autenticada da conta e dados relacionados em cascata.
+- [x] Exclusão individual/coletiva de dados de bem-estar e conversa do assistente.
+- [x] Consentimento versionado para processamento por provedor externo de IA.
+- [~] MFA TOTP: schema, criptografia e utilitários preparados; enrollment, verificação no login, recuperação e UI ainda não foram integrados.
+- [~] Auditoria, retenção e exclusão assíncrona: modelos, migration e comando de expurgo preparados; instrumentação completa, worker e scheduler ainda pendentes.
+- [ ] Executar fluxos contra PostgreSQL e Mailpit reais em ambiente local/Preview.
+- [ ] Revisar juridicamente termos, aviso de privacidade, retenção e procedimentos de exclusão.
 
 ### Verificação da Fase 2
 
@@ -96,10 +103,12 @@ O portfólio e as tentativas aceitam declarações e links fornecidos pela próp
 
 ## Fases seguintes
 
-- [ ] Fase 5 — organizações, vagas, candidaturas e compartilhamento consentido.
-- [ ] Fase 6 — colaboração e integrações.
-- [ ] Fase 7 — IA assistiva com revisão humana e controles de privacidade.
-- [ ] Fase 8 — endurecimento, acessibilidade, operação e lançamento.
+- [x] Fase 5 — evolução pessoal: check-ins, dashboard, metas, hábitos e chat persistido.
+- [x] Fase 6 — experiência: resumo semanal, onboarding, preferências de lembrete, acessibilidade e mobile.
+- [x] Fase 7 — privacidade do MVP: exportação, exclusão de conta/dados e consentimento de IA.
+- [~] Fase 8 — preparação para produção: schema TOTP, auditoria, retenção, jobs de exclusão e configuração Vercel preparados; fluxos operacionais e validação externa ainda pendentes.
+- [ ] Fase 9 — MFA completo, auditoria instrumentada, worker/scheduler, monitoramento e lançamento controlado.
+- [ ] Fase 10 — integrações de dispositivos, aplicativo mobile nativo e funcionalidades futuras.
 
 ## Preparação para deploy na Vercel (não publicado)
 
