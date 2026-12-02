@@ -25,10 +25,10 @@
 
 ## Limitações que impedem uso em produção
 
-- Não usar dados reais: não há exportação/exclusão de conta, MFA, retenção configurada nem resposta operacional a incidentes.
+- Não usar dados reais em produção ainda: exportação, exclusão e consentimento de IA estão implementados no MVP, mas MFA completo, retenção operacional, monitoramento e resposta a incidentes ainda não foram validados em ambiente de produção.
 - Rotas de evidências permitem apenas que um candidato autenticado liste, crie ou remova registros próprios; links não são buscados pelo servidor e mutações validam a origem. Desafios publicados permitem rascunhos e envios privados; não há avaliação humana, recursos de empresa nem autorização de organizações.
 - SMTP não está provisionado para produção; Mailpit é somente um coletor local. Rate limiting é em memória e por instância/IP, sem proteção distribuída ou limite por conta.
-- A integração serverless preparada para Vercel não foi validada em deployment. Não há autorização de organização, revisão de auditoria independente, upload, integração OAuth do GitHub, IA, backup ou operação de produção.
+- A integração serverless preparada para Vercel não foi validada em deployment Preview. Não há autorização de organização, revisão de auditoria independente, upload, integração OAuth do GitHub, backup configurado, monitoramento ativo ou operação de produção. A IA assistiva existe como integração opcional com fallback local, mas ainda não é uma avaliação clínica ou profissional.
 - Não existe revisão jurídica, teste de invasão ou certificação de segurança.
 
 Antes de armazenar dados reais, concluir os controles de privacidade, MFA conforme risco, recuperação e suporte operacional, autorização e isolamento de todos os recursos, rate limit distribuído, auditoria, gestão de segredos, backup/restauração, revisão jurídica e teste de segurança. Tratar código e anexos futuros como dados não confiáveis; limitar tamanho, tipo e acesso. Nunca executar código submetido.
