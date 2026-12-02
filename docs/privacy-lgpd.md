@@ -22,4 +22,4 @@ O schema agora modela auditoria (`AuditEvent`), retenção configurável (`Reten
 
 ## Limitações atuais
 
-A interface/protótipo legado com `localStorage` permanece separada e não é cadastro seguro. Exclusão de backups, retenção legal, auditoria, filas assíncronas e revisão de operadores ainda requerem implementação e validação jurídica antes de lançamento.
+A interface/protótipo legado com `localStorage` permanece separada e não é cadastro seguro. Exportação e exclusão da conta/dados estão implementadas no MVP, mas exclusão de backups, retenção legal aprovada, instrumentação completa de auditoria, worker/scheduler de filas assíncronas e revisão de operadores ainda requerem configuração externa e validação jurídica antes de lançamento.
