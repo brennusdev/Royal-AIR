@@ -2,7 +2,7 @@
 
 Aplicação em desenvolvimento para acompanhar estudos, hábitos e desenvolvimento pessoal com apoio de uma conversa contextual com IA. O produto nasceu como uma plataforma de evidências técnicas e está evoluindo para um assistente pessoal de evolução: ele ajuda a transformar relatos e registros em pequenos próximos passos, sem substituir médicos, nutricionistas, psicólogos ou outros profissionais.
 
-> **Status importante:** o chat visual do MVP ainda usa uma resposta local demonstrativa. A persistência de mensagens e check-ins já está preparada no Prisma, mas a rota de API e a integração com um provedor de IA serão implementadas em uma próxima etapa. Não use dados reais sensíveis neste ambiente.
+> **Status importante:** o MVP possui chat persistido e integração opcional com provedor compatível de IA, além de fallback local. O processamento externo exige consentimento explícito e não representa diagnóstico, terapia ou avaliação profissional. MFA completo, auditoria operacional, worker de exclusão, backups, monitoramento e deploy ainda precisam de validação externa. Não use dados reais sensíveis neste ambiente.
 
 ## Visão rápida para estudar
 
@@ -22,7 +22,7 @@ O MVP é a primeira versão pequena, funcional e testável do produto. Ele não 
 1. **Conta e privacidade:** cadastro, confirmação por e-mail, login, logout e recuperação de senha.
 2. **Perfil:** informações básicas e preferências do usuário.
 3. **Check-in:** horas de sono, energia e minutos de foco.
-4. **Chat contextual:** espaço para relatar como a pessoa está e receber um próximo passo pequeno. Atualmente a resposta é simulada no navegador; não há diagnóstico nem chamada externa de IA.
+4. **Chat contextual:** espaço para relatar como a pessoa está e receber um próximo passo pequeno. As mensagens são persistidas pela API; o provedor externo é opcional, depende de consentimento e possui fallback local. Não há diagnóstico.
 5. **Estudos:** trilhas demonstrativas, etapas e progresso autorrelatado.
 6. **Portfólio e desafios:** registros privados de práticas, projetos e rascunhos.
 
@@ -33,7 +33,7 @@ O MVP é a primeira versão pequena, funcional e testável do produto. Ele não 
 3. Crie uma conta e confirme o e-mail pelo Mailpit em `http://localhost:8025`.
 4. Entre na conta e explore perfil, trilhas, desafios e evidências.
 5. Use o painel de acompanhamento para registrar sono/energia/foco e conversar com o assistente.
-6. Observe que o chat atual perde o estado ao recarregar a página; isso é proposital nesta etapa demonstrativa.
+6. O histórico do chat e os check-ins são carregados da API; se a API estiver indisponível, a interface informa a falha sem apagar o texto local.
 
 ### Como interpretar o acompanhamento
 
